@@ -132,47 +132,36 @@ export default function TemplateDayWiseView() {
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "16px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-              <button
-                onClick={() => router.back()}
-                style={{
-                  background: "transparent",
-                  border: "1px solid #d1d5db",
-                  color: "#4b5563",
-                  width: "36px",
-                  height: "36px",
-                  borderRadius: "50%",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  transition: "all 0.2s"
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "#f9fafb";
-                  e.currentTarget.style.borderColor = "#10b981";
-                  e.currentTarget.style.color = "#10b981";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.borderColor = "#d1d5db";
-                  e.currentTarget.style.color = "#4b5563";
-                }}
-                title="Back"
-              >
-                <FaArrowLeft size={14} />
-              </button>
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
-                  <FaListAlt style={{ color: "#10b981", fontSize: "18px" }} />
-                  <h3 style={{ color: "#111827", fontSize: "22px", fontWeight: "800", margin: 0 }}>
-                    {template.template_name}
-                  </h3>
-                </div>
-                <p style={{ color: "#6b7280", fontSize: "14px", margin: "0", lineHeight: "1.5" }}>
-                  {template.description || "No description provided."}
-                </p>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "6px" }}>
+                <span 
+                  onClick={() => router.back()}
+                  style={{
+                    cursor: "pointer",
+                    color: "#4b5563",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    marginRight: "4px",
+                    transition: "color 0.2s"
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = "#10b981";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = "#4b5563";
+                  }}
+                  title="Back"
+                >
+                  <FaArrowLeft size={18} style={{ display: "block" }} />
+                </span>
+                <FaListAlt style={{ color: "#10b981", fontSize: "18px" }} />
+                <h3 style={{ color: "#111827", fontSize: "22px", fontWeight: "800", margin: 0 }}>
+                  {template.template_name}
+                </h3>
               </div>
+              <p style={{ color: "#6b7280", fontSize: "14px", margin: "0 0 0 34px", lineHeight: "1.5" }}>
+                {template.description || "No description provided."}
+              </p>
             </div>
             
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
