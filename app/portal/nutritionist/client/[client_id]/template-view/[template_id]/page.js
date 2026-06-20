@@ -80,8 +80,8 @@ export default function TemplateDayWiseView() {
     const dateObj = new Date(assignedStr);
     if (isNaN(dateObj.getTime())) return "";
     
-    // Add (dayNumber - 1) days to the assigned date
-    dateObj.setDate(dateObj.getDate() + (dayNumber - 1));
+    // Add dayNumber days to the assigned date (Day 1 = assignedDate + 1, Day 2 = assignedDate + 2, etc.)
+    dateObj.setDate(dateObj.getDate() + dayNumber);
     
     return dateObj.toLocaleDateString("en-IN", {
       weekday: "long",
