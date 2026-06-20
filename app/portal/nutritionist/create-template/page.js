@@ -14,6 +14,7 @@ export default function CreateTemplate() {
   const [view, setView] = useState("create"); // "create" or "list"
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [templatesLoading, setTemplatesLoading] = useState(false);
   const [error, setError] = useState(null);
   const [editingTemplate, setEditingTemplate] = useState(null);
   const [viewingTemplate, setViewingTemplate] = useState(null); // For viewing template details
@@ -38,16 +39,14 @@ export default function CreateTemplate() {
   const dragMealRef = useRef(null); // { dayIndex, mealIndex }
   const [dragOverMeal, setDragOverMeal] = useState(null); // { dayIndex, mealIndex }
 
-  // Fetch templates on list view
+  // Fetch templates when view changes
   useEffect(() => {
-    if (view === "list") {
-      fetchTemplates();
-    }
+    fetchTemplates();
   }, [view]);
 
   const fetchTemplates = async () => {
     try {
-      setLoading(true);
+      setTemplatesLoading(true);
       setError(null);
       const response = await axios.get("/api/admin/nutritionist_diet_templates/list");
       if (response.data?.success) {
@@ -57,7 +56,7 @@ export default function CreateTemplate() {
       console.error("Error fetching templates:", err);
       setError("Failed to load templates");
     } finally {
-      setLoading(false);
+      setTemplatesLoading(false);
     }
   };
 
@@ -637,6 +636,43 @@ export default function CreateTemplate() {
     }
   };
 
+  const handleCopyTemplate = async (templateId) => {
+    // Check if there is existing content in the form
+    const hasContent = templateName.trim() !== "" || description.trim() !== "" || dietData.length > 0;
+    if (hasContent) {
+      const confirmCopy = confirm("Copying this template will overwrite any name, instructions, or meal plan days you have currently entered. Do you want to proceed?");
+      if (!confirmCopy) {
+        return;
+      }
+    }
+
+    try {
+      setLoading(true);
+      const response = await axios.get(`/api/admin/nutritionist_diet_templates/template/${templateId}`);
+      if (response.data?.success && response.data?.data) {
+        const template = response.data.data;
+        setTemplateName(`${template.template_name} (Copy)`);
+        setNumberOfDays(template.number_of_days);
+        setDescription(template.description || "");
+        const diet_data = migrateDietData(template.diet_data || []);
+        setDietData(diet_data);
+        setEditingTemplate(null); // Set to null so saving creates a new template
+        // Mark all existing days as completed initially so they are unlocked
+        const allDays = diet_data.map(d => d.day_number);
+        setCompletedDays(allDays);
+        setActiveDayTab(1);
+        setView("create");
+      } else {
+        alert(response.data?.message || "Failed to load template data for copying");
+      }
+    } catch (err) {
+      console.error("Error copying template:", err);
+      alert("Failed to copy template");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const closeViewer = () => {
     setViewingTemplate(null);
     setView("list");
@@ -687,7 +723,7 @@ export default function CreateTemplate() {
 
       {view === "list" ? (
         <div className="table-container">
-          {loading ? (
+          {templatesLoading ? (
             <div style={{ textAlign: "center", padding: "2rem", color: "#999" }}>
               Loading templates...
             </div>
@@ -769,6 +805,39 @@ export default function CreateTemplate() {
         </div>
       ) : (
         <div style={{ background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: "8px", padding: "1.5rem", boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
+          {/* Copy from Existing Template Selector */}
+          {!editingTemplate && (
+            <div style={{ marginBottom: "1rem", paddingBottom: "1rem", borderBottom: "1px solid #f3f4f6" }}>
+              <label style={{ display: "block", color: "#374151", fontSize: "12px", marginBottom: "0.4rem", fontWeight: "600" }}>
+                Copy From Existing Template
+              </label>
+              <select
+                onChange={(e) => {
+                  if (e.target.value) {
+                    handleCopyTemplate(e.target.value);
+                    e.target.value = ""; // Reset dropdown selection to placeholder
+                  }
+                }}
+                style={{
+                  width: "100%",
+                  maxWidth: "280px",
+                  background: "#f9fafb",
+                  border: "1px solid #d1d5db",
+                  color: "#111827",
+                  padding: "6px 10px",
+                  borderRadius: "6px",
+                  fontSize: "13px",
+                }}
+              >
+                <option value="">Select a template to copy</option>
+                {templates.map(t => (
+                  <option key={t.id} value={t.id}>
+                    {t.template_name} ({t.number_of_days} Days)
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {/* Template Basic Info */}
           <div style={{ marginBottom: "2rem", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1rem" }}>
             <div>
@@ -816,19 +885,22 @@ export default function CreateTemplate() {
               <label style={{ display: "block", color: "#374151", fontSize: "13px", marginBottom: "0.5rem", fontWeight: "500" }}>
                 Instructions (Optional)
               </label>
-              <input
-                type="text"
+              <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Brief instructions..."
+                rows={1}
                 style={{
                   width: "100%",
+                  minHeight: "38px",
                   background: "#f9fafb",
                   border: "1px solid #d1d5db",
                   color: "#111827",
                   padding: "8px 12px",
                   borderRadius: "6px",
                   fontSize: "14px",
+                  resize: "vertical",
+                  fontFamily: "inherit",
                 }}
               />
             </div>

@@ -6,6 +6,7 @@ import axiosInstance from "@/lib/axios";
 export default function UsersStatsPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
+  const [filterLoading, setFilterLoading] = useState(false);
   const [totalUsers, setTotalUsers] = useState(0);
   const [totalClientsConstant, setTotalClientsConstant] = useState(0);
   const [activeUsers, setActiveUsers] = useState(0);
@@ -47,7 +48,11 @@ export default function UsersStatsPage() {
   // Fetch users stats data
   const fetchUsersData = async (params = {}) => {
     try {
-      setLoading(true);
+      if (loading) {
+        setLoading(true);
+      } else {
+        setFilterLoading(true);
+      }
       const response = await axiosInstance.get("/api/admin/users-stats/data", { params });
 
       if (response.data.success) {
@@ -74,6 +79,7 @@ export default function UsersStatsPage() {
       console.error("Error fetching users data:", err);
     } finally {
       setLoading(false);
+      setFilterLoading(false);
     }
   };
 
@@ -550,7 +556,7 @@ export default function UsersStatsPage() {
         </div>
       ) : (
         <div className="section-container">
-          <div className="row g-3">
+          <div className="row g-3" style={{ opacity: filterLoading ? 0.5 : 1, transition: "opacity 0.25s ease" }}>
             {/* Total Users Card */}
             <div className="col-xl col-lg-4 col-md-6">
               <div className="dashboard-card" style={{ height: "100%" }}>
@@ -581,9 +587,9 @@ export default function UsersStatsPage() {
                   <div style={{ fontSize: "12px", color: "#888", marginTop: "4px" }}>
                     Paying {filter !== "overall" && <span style={{ color: "#fcad10ff", fontSize: "10px" }}>({filter})</span>}
                   </div>
-                  {totalClientsConstant > 0 && (
+                  {totalUsers > 0 && (
                     <div style={{ fontSize: "11px", color: "#888", marginTop: "4px", fontWeight: "600" }}>
-                      {((payingUsers / totalClientsConstant) * 100).toFixed(1)}% of total users
+                      {((payingUsers / totalUsers) * 100).toFixed(1)}% of total users
                     </div>
                   )}
                 </div>
@@ -603,9 +609,9 @@ export default function UsersStatsPage() {
                   <div style={{ fontSize: "12px", color: "#888", marginTop: "4px" }}>
                     Bookings {filter !== "overall" && <span style={{ color: "#ff5757", fontSize: "10px" }}>({filter})</span>}
                   </div>
-                  {totalClientsConstant > 0 && (
+                  {totalUsers > 0 && (
                     <div style={{ fontSize: "11px", color: "#888", marginTop: "4px", fontWeight: "600" }}>
-                      {((totalBookings / totalClientsConstant) * 100).toFixed(1)}% of total users
+                      {((totalBookings / totalUsers) * 100).toFixed(1)}% of total users
                     </div>
                   )}
                 </div>
@@ -625,9 +631,9 @@ export default function UsersStatsPage() {
                   <div style={{ fontSize: "12px", color: "#888", marginTop: "4px" }}>
                     Customers with 1+ payments {filter !== "overall" && <span style={{ color: "#a950dcff", fontSize: "10px" }}>({filter})</span>}
                   </div>
-                  {payingUsers > 0 && (
+                  {totalUsers > 0 && (
                     <div style={{ fontSize: "11px", color: "#888", marginTop: "4px", fontWeight: "600" }}>
-                      {((repeatUsers / payingUsers) * 100).toFixed(1)}% Retention rate
+                      {((repeatUsers / totalUsers) * 100).toFixed(1)}% of total users
                     </div>
                   )}
                 </div>
@@ -676,6 +682,11 @@ export default function UsersStatsPage() {
                       <div style={{ fontSize: "12px", color: "#888", marginTop: "4px" }}>
                         Last 3 months average
                       </div>
+                      {totalClientsConstant > 0 && (
+                        <div style={{ fontSize: "11px", color: "#888", marginTop: "4px", fontWeight: "600" }}>
+                          {((monthlyAvgUsers / totalClientsConstant) * 100).toFixed(1)}% of total users
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -699,6 +710,11 @@ export default function UsersStatsPage() {
                       <div style={{ fontSize: "12px", color: "#888", marginTop: "4px" }}>
                         Last 3 weeks average
                       </div>
+                      {totalClientsConstant > 0 && (
+                        <div style={{ fontSize: "11px", color: "#888", marginTop: "4px", fontWeight: "600" }}>
+                          {((weeklyAvgUsers / totalClientsConstant) * 100).toFixed(1)}% of total users
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -722,6 +738,11 @@ export default function UsersStatsPage() {
                       <div style={{ fontSize: "12px", color: "#888", marginTop: "4px" }}>
                         Last 3 days average
                       </div>
+                      {totalClientsConstant > 0 && (
+                        <div style={{ fontSize: "11px", color: "#888", marginTop: "4px", fontWeight: "600" }}>
+                          {((dailyAvgUsers / totalClientsConstant) * 100).toFixed(1)}% of total users
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
