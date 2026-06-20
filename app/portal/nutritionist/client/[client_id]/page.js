@@ -382,7 +382,7 @@ export default function ClientDetails() {
           }}
           onClick={(e) => e.stopPropagation()}
         >
-          {session.assigned_diet_template_name && (
+          {session.assigned_diet_template_name ? (
             <span 
               onClick={(e) => {
                 e.stopPropagation();
@@ -415,6 +415,42 @@ export default function ClientDetails() {
             >
               <FaListAlt size={14} />
               Assigned Template: {session.assigned_diet_template_name}
+            </span>
+          ) : (
+            <span 
+              onClick={(e) => {
+                e.stopPropagation();
+                const clientNameEscaped = encodeURIComponent(client?.name || session.client_name || "");
+                router.push(`/portal/nutritionist/completed-list/assign-template?session_id=${session.id}&booking_id=${session.booking_id || ""}&client_name=${clientNameEscaped}`);
+              }}
+              style={{ 
+                background: "white", 
+                color: "#10b981",
+                border: "1px solid #10b981",
+                fontSize: "14px",
+                fontWeight: "700",
+                padding: "9px 19px",
+                borderRadius: "8px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                cursor: "pointer",
+                transition: "all 0.2s",
+                boxShadow: "0 1px 2px rgba(16, 185, 129, 0.05)"
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "#e6f4ea";
+                e.currentTarget.style.transform = "translateY(-1px)";
+                e.currentTarget.style.boxShadow = "0 3px 6px rgba(16, 185, 129, 0.15)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "white";
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.boxShadow = "0 1px 2px rgba(16, 185, 129, 0.05)";
+              }}
+            >
+              <FaListAlt size={14} />
+              Add Template
             </span>
           )}
           <div 
