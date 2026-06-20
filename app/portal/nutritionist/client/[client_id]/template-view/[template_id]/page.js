@@ -4,6 +4,33 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { FaArrowLeft, FaCalendarAlt, FaClock, FaListAlt, FaRegClock, FaSpinner, FaTimes, FaUtensils } from "react-icons/fa";
 import axios from "@/lib/axios";
 
+// Migrate old food format to new format for backwards compatibility
+const migrateFoodFormat = (food) => {
+  if (food.name && food.quantity !== undefined) {
+    return food;
+  }
+  return {
+    name: food.name_quantity || "",
+    quantity: "",
+    nutrition: food.nutrition || {
+      calories: 0, protein: 0, fat: 0, carbs: 0,
+      fiber: 0, sugar: 0, sodium: 0, calcium: 0,
+      iron: 0, magnesium: 0, potassium: 0
+    }
+  };
+};
+
+const migrateDietData = (dietData) => {
+  if (!Array.isArray(dietData)) return [];
+  return dietData.map(day => ({
+    ...day,
+    meals: Array.isArray(day.meals) ? day.meals.map(meal => ({
+      ...meal,
+      foods: Array.isArray(meal.foods) ? meal.foods.map(migrateFoodFormat) : []
+    })) : []
+  }));
+};
+
 export default function TemplateDayWiseView() {
   const params = useParams();
   const router = useRouter();
@@ -17,33 +44,6 @@ export default function TemplateDayWiseView() {
   const [clientName, setClientName] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  // Migrate old food format to new format for backwards compatibility
-  const migrateFoodFormat = (food) => {
-    if (food.name && food.quantity !== undefined) {
-      return food;
-    }
-    return {
-      name: food.name_quantity || "",
-      quantity: "",
-      nutrition: food.nutrition || {
-        calories: 0, protein: 0, fat: 0, carbs: 0,
-        fiber: 0, sugar: 0, sodium: 0, calcium: 0,
-        iron: 0, magnesium: 0, potassium: 0
-      }
-    };
-  };
-
-  const migrateDietData = (dietData) => {
-    if (!Array.isArray(dietData)) return [];
-    return dietData.map(day => ({
-      ...day,
-      meals: Array.isArray(day.meals) ? day.meals.map(meal => ({
-        ...meal,
-        foods: Array.isArray(meal.foods) ? meal.foods.map(migrateFoodFormat) : []
-      })) : []
-    }));
-  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -119,42 +119,6 @@ export default function TemplateDayWiseView() {
 
   return (
     <div className="users-container">
-      {/* Header Row */}
-      <div style={{ display: "flex", alignItems: "center", justifyItems: "flex-start", gap: "16px", marginBottom: "24px" }}>
-        <button
-          onClick={() => router.back()}
-          style={{
-            background: "transparent",
-            border: "1px solid #d1d5db",
-            color: "#4b5563",
-            padding: "8px 14px",
-            borderRadius: "6px",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            fontWeight: "600",
-            transition: "all 0.2s"
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = "#f9fafb";
-            e.currentTarget.style.borderColor = "#10b981";
-            e.currentTarget.style.color = "#10b981";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = "transparent";
-            e.currentTarget.style.borderColor = "#d1d5db";
-            e.currentTarget.style.color = "#4b5563";
-          }}
-        >
-          <FaArrowLeft size={14} />
-          Back
-        </button>
-        <h2 className="users-title" style={{ margin: 0 }}>
-          Template <span style={{ color: "#10b981" }}>Schedule</span>
-        </h2>
-      </div>
-
       {/* Template Info Card */}
       {template && (
         <div
@@ -168,16 +132,47 @@ export default function TemplateDayWiseView() {
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "16px" }}>
-            <div>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
-                <FaListAlt style={{ color: "#10b981", fontSize: "18px" }} />
-                <h3 style={{ color: "#111827", fontSize: "22px", fontWeight: "800", margin: 0 }}>
-                  {template.template_name}
-                </h3>
+            <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+              <button
+                onClick={() => router.back()}
+                style={{
+                  background: "transparent",
+                  border: "1px solid #d1d5db",
+                  color: "#4b5563",
+                  width: "36px",
+                  height: "36px",
+                  borderRadius: "50%",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  transition: "all 0.2s"
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "#f9fafb";
+                  e.currentTarget.style.borderColor = "#10b981";
+                  e.currentTarget.style.color = "#10b981";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "transparent";
+                  e.currentTarget.style.borderColor = "#d1d5db";
+                  e.currentTarget.style.color = "#4b5563";
+                }}
+                title="Back"
+              >
+                <FaArrowLeft size={14} />
+              </button>
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
+                  <FaListAlt style={{ color: "#10b981", fontSize: "18px" }} />
+                  <h3 style={{ color: "#111827", fontSize: "22px", fontWeight: "800", margin: 0 }}>
+                    {template.template_name}
+                  </h3>
+                </div>
+                <p style={{ color: "#6b7280", fontSize: "14px", margin: "0", lineHeight: "1.5" }}>
+                  {template.description || "No description provided."}
+                </p>
               </div>
-              <p style={{ color: "#6b7280", fontSize: "14px", margin: "0 0 12px 0", lineHeight: "1.5" }}>
-                {template.description || "No description provided."}
-              </p>
             </div>
             
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
