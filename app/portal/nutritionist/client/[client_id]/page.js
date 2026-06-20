@@ -947,11 +947,12 @@ export default function ClientDetails() {
         boxShadow: "0 1px 3px rgba(0,0,0,0.1)"
       }}>
         {/* Tabs */}
-        <div style={{ display: "flex", gap: "8px", marginBottom: "20px" }}>
+        <div style={{ display: "flex", gap: "8px", marginBottom: "20px", overflowX: "auto", paddingBottom: "4px" }}>
           <button
             onClick={() => setActiveTab("history")}
             style={{
-              flex: 1,
+              flex: "1 0 auto",
+              whiteSpace: "nowrap",
               background: activeTab === "history" ? "#10b981" : "#f9fafb",
               border: activeTab === "history" ? "none" : "1px solid #d1d5db",
               color: activeTab === "history" ? "#fff" : "#4b5563",
@@ -972,7 +973,8 @@ export default function ClientDetails() {
           <button
             onClick={() => setActiveTab("food")}
             style={{
-              flex: 1,
+              flex: "1 0 auto",
+              whiteSpace: "nowrap",
               background: activeTab === "food" ? "#10b981" : "#f9fafb",
               border: activeTab === "food" ? "none" : "1px solid #d1d5db",
               color: activeTab === "food" ? "#fff" : "#4b5563",
@@ -993,7 +995,8 @@ export default function ClientDetails() {
           <button
             onClick={() => setActiveTab("workout")}
             style={{
-              flex: 1,
+              flex: "1 0 auto",
+              whiteSpace: "nowrap",
               background: activeTab === "workout" ? "#10b981" : "#f9fafb",
               border: activeTab === "workout" ? "none" : "1px solid #d1d5db",
               color: activeTab === "workout" ? "#fff" : "#4b5563",
@@ -1014,7 +1017,8 @@ export default function ClientDetails() {
           <button
             onClick={() => setActiveTab("water")}
             style={{
-              flex: 1,
+              flex: "1 0 auto",
+              whiteSpace: "nowrap",
               background: activeTab === "water" ? "#10b981" : "#f9fafb",
               border: activeTab === "water" ? "none" : "1px solid #d1d5db",
               color: activeTab === "water" ? "#fff" : "#4b5563",
