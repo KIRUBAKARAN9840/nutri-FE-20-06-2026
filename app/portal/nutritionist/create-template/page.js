@@ -23,10 +23,28 @@ export default function CreateTemplate() {
   const [templateName, setTemplateName] = useState("");
   const [numberOfDays, setNumberOfDays] = useState("");
   const [description, setDescription] = useState("");
+  const [sessionNo, setSessionNo] = useState("");
   const [dietData, setDietData] = useState([]);
   const [activeDayTab, setActiveDayTab] = useState(1);
   const [completedDays, setCompletedDays] = useState([]);
   const { handleDeleteTrigger, secureDeleteProps } = useSecureDelete();
+
+  // Search/Copy from existing template state
+  const [copySearchQuery, setCopySearchQuery] = useState("");
+  const [showCopyDropdown, setShowCopyDropdown] = useState(false);
+  const copyDropdownRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (copyDropdownRef.current && !copyDropdownRef.current.contains(event.target)) {
+        setShowCopyDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   // Food search state for autocomplete
   const [foodSuggestions, setFoodSuggestions] = useState({});
@@ -429,6 +447,10 @@ export default function CreateTemplate() {
       alert("Please enter a template name first");
       return;
     }
+    if (!sessionNo) {
+      alert("Please select a session number");
+      return;
+    }
     if (!numberOfDays || numberOfDays < 1) {
       alert("Please enter number of days");
       return;
@@ -457,6 +479,7 @@ export default function CreateTemplate() {
         template_name: templateName,
         number_of_days: parseInt(numberOfDays),
         description: description,
+        session_no: sessionNo ? parseInt(sessionNo) : null,
         diet_data: dietData
       };
 
@@ -498,6 +521,10 @@ export default function CreateTemplate() {
       alert("Please enter a template name first");
       return;
     }
+    if (!sessionNo) {
+      alert("Please select a session number");
+      return;
+    }
     if (!numberOfDays || numberOfDays < 1) {
       alert("Please enter number of days");
       return;
@@ -509,6 +536,7 @@ export default function CreateTemplate() {
         template_name: templateName,
         number_of_days: parseInt(numberOfDays),
         description: description,
+        session_no: sessionNo ? parseInt(sessionNo) : null,
         diet_data: dietData
       };
 
@@ -536,6 +564,7 @@ export default function CreateTemplate() {
     setTemplateName("");
     setNumberOfDays("");
     setDescription("");
+    setSessionNo("");
     setDietData([]);
     setEditingTemplate(null);
     setCompletedDays([]);
@@ -567,6 +596,7 @@ export default function CreateTemplate() {
         setTemplateName(template.template_name);
         setNumberOfDays(template.number_of_days);
         setDescription(template.description || "");
+        setSessionNo(template.session_no ? template.session_no.toString() : "");
         const diet_data = migrateDietData(template.diet_data || []);
         setDietData(diet_data);
         setEditingTemplate(template);
@@ -654,6 +684,7 @@ export default function CreateTemplate() {
         setTemplateName(`${template.template_name} (Copy)`);
         setNumberOfDays(template.number_of_days);
         setDescription(template.description || "");
+        setSessionNo(template.session_no ? template.session_no.toString() : "");
         const diet_data = migrateDietData(template.diet_data || []);
         setDietData(diet_data);
         setEditingTemplate(null); // Set to null so saving creates a new template
@@ -737,6 +768,7 @@ export default function CreateTemplate() {
                 <thead>
                   <tr>
                     <th>Template Name</th>
+                    <th>Session No.</th>
                     <th>Days</th>
                     <th>Instructions</th>
                     <th>Actions</th>
@@ -746,6 +778,7 @@ export default function CreateTemplate() {
                   {templates.map((template) => (
                     <tr key={template.id}>
                       <td>{template.template_name}</td>
+                      <td>{template.session_no ? `Session ${template.session_no}` : "-"}</td>
                       <td>{template.number_of_days}</td>
                       <td>{template.description || "-"}</td>
                       <td>
@@ -811,31 +844,97 @@ export default function CreateTemplate() {
               <label style={{ display: "block", color: "#374151", fontSize: "12px", marginBottom: "0.4rem", fontWeight: "600" }}>
                 Copy From Existing Template
               </label>
-              <select
-                onChange={(e) => {
-                  if (e.target.value) {
-                    handleCopyTemplate(e.target.value);
-                    e.target.value = ""; // Reset dropdown selection to placeholder
-                  }
-                }}
-                style={{
-                  width: "100%",
-                  maxWidth: "280px",
-                  background: "#f9fafb",
-                  border: "1px solid #d1d5db",
-                  color: "#111827",
-                  padding: "6px 10px",
-                  borderRadius: "6px",
-                  fontSize: "13px",
-                }}
-              >
-                <option value="">Select a template to copy</option>
-                {templates.map(t => (
-                  <option key={t.id} value={t.id}>
-                    {t.template_name} ({t.number_of_days} Days)
-                  </option>
-                ))}
-              </select>
+              <div ref={copyDropdownRef} style={{ position: "relative", width: "100%", maxWidth: "280px" }}>
+                <input
+                  type="text"
+                  placeholder="Search & select template to copy..."
+                  value={copySearchQuery}
+                  onChange={(e) => {
+                    setCopySearchQuery(e.target.value);
+                    setShowCopyDropdown(true);
+                  }}
+                  onFocus={() => setShowCopyDropdown(true)}
+                  style={{
+                    width: "100%",
+                    background: "#f9fafb",
+                    border: "1px solid #d1d5db",
+                    color: "#111827",
+                    padding: "8px 12px",
+                    borderRadius: "6px",
+                    fontSize: "13px",
+                    outline: "none"
+                  }}
+                />
+                <div style={{
+                  position: "absolute",
+                  right: "12px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  color: "#6b7280",
+                  pointerEvents: "none",
+                  fontSize: "10px"
+                }}>
+                  ▼
+                </div>
+
+                {showCopyDropdown && (
+                  <div style={{
+                    position: "absolute",
+                    top: "100%",
+                    left: 0,
+                    right: 0,
+                    background: "#ffffff",
+                    border: "1px solid #d1d5db",
+                    borderRadius: "6px",
+                    maxHeight: "200px",
+                    overflowY: "auto",
+                    zIndex: 1000,
+                    marginTop: "4px",
+                    boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"
+                  }}>
+                    {(() => {
+                      const filtered = templates.filter(t => 
+                        t.template_name.toLowerCase().includes(copySearchQuery.toLowerCase()) ||
+                        (t.session_no && `session ${t.session_no}`.includes(copySearchQuery.toLowerCase()))
+                      );
+
+                      if (filtered.length === 0) {
+                        return (
+                          <div style={{ padding: "8px 10px", color: "#9ca3af", fontSize: "12px", textAlign: "center" }}>
+                            No templates found
+                          </div>
+                        );
+                      }
+
+                      return filtered.map(t => (
+                        <div
+                          key={t.id}
+                          onClick={() => {
+                            handleCopyTemplate(t.id);
+                            setCopySearchQuery("");
+                            setShowCopyDropdown(false);
+                          }}
+                          onMouseEnter={(e) => e.currentTarget.style.background = "#f3f4f6"}
+                          onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
+                          style={{
+                            padding: "8px 10px",
+                            cursor: "pointer",
+                            color: "#111827",
+                            fontSize: "12px",
+                            borderBottom: "1px solid #e5e7eb",
+                            textAlign: "left"
+                          }}
+                        >
+                          <strong style={{ color: "#111827" }}>{t.template_name}</strong>
+                          <div style={{ fontSize: "10px", color: "#6b7280" }}>
+                            {t.session_no ? `Session ${t.session_no} • ` : ""}{t.number_of_days} Days
+                          </div>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                )}
+              </div>
             </div>
           )}
           {/* Template Basic Info */}
@@ -859,6 +958,32 @@ export default function CreateTemplate() {
                   fontSize: "14px",
                 }}
               />
+            </div>
+            <div>
+              <label style={{ display: "block", color: "#374151", fontSize: "13px", marginBottom: "0.5rem", fontWeight: "500" }}>
+                Session Number *
+              </label>
+              <select
+                value={sessionNo}
+                onChange={(e) => setSessionNo(e.target.value)}
+                style={{
+                  width: "100%",
+                  background: "#f9fafb",
+                  border: "1px solid #d1d5db",
+                  color: "#111827",
+                  padding: "8px 12px",
+                  borderRadius: "6px",
+                  fontSize: "14px",
+                  height: "38px",
+                  outline: "none",
+                  cursor: "pointer"
+                }}
+              >
+                <option value="">Select session number</option>
+                {Array.from({ length: 12 }, (_, i) => i + 1).map(num => (
+                  <option key={num} value={num.toString()}>Session {num}</option>
+                ))}
+              </select>
             </div>
             <div>
               <label style={{ display: "block", color: "#374151", fontSize: "13px", marginBottom: "0.5rem", fontWeight: "500" }}>
@@ -1602,6 +1727,11 @@ export default function CreateTemplate() {
               <span style={{ color: "#4b5563", fontSize: "13px" }}>
                 <strong style={{ color: "#111827" }}>Days:</strong> {viewingTemplate.number_of_days}
               </span>
+              {viewingTemplate.session_no && (
+                <span style={{ color: "#4b5563", fontSize: "13px" }}>
+                  <strong style={{ color: "#111827" }}>Session No:</strong> Session {viewingTemplate.session_no}
+                </span>
+              )}
               {viewingTemplate.description && (
                 <span style={{ color: "#4b5563", fontSize: "13px" }}>
                   <strong style={{ color: "#111827" }}>Instructions:</strong> {viewingTemplate.description}

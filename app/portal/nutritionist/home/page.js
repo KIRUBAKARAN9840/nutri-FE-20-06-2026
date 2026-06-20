@@ -1823,7 +1823,7 @@ export default function Home() {
                 <option value="">No template selected</option>
                 {dietTemplates.map((template) => (
                   <option key={template.id} value={template.id}>
-                    {template.template_name}
+                    {template.template_name} {template.session_no ? `(Session ${template.session_no})` : ""}
                   </option>
                 ))}
               </select>

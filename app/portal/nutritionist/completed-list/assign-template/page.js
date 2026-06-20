@@ -225,6 +225,7 @@ export default function AssignTemplate() {
                   <tr>
                     <th style={{ width: "50px" }}></th>
                     <th>Template Name</th>
+                    <th>Session No.</th>
                     <th>Days</th>
                     <th>Description</th>
                     <th>Actions</th>
@@ -276,6 +277,16 @@ export default function AssignTemplate() {
                           }}
                         >
                           {template.template_name}
+                        </span>
+                      </td>
+                      <td>
+                        <span
+                          style={{
+                            color: selectedTemplateId === template.id.toString() ? "#10b981" : "#4b5563",
+                            fontWeight: selectedTemplateId === template.id.toString() ? "700" : "500",
+                          }}
+                        >
+                          {template.session_no ? `Session ${template.session_no}` : "-"}
                         </span>
                       </td>
                       <td>
@@ -467,6 +478,11 @@ export default function AssignTemplate() {
               <span style={{ color: "#4b5563", fontSize: "13px" }}>
                 <strong style={{ color: "#111827" }}>Days:</strong> {viewingTemplate.number_of_days}
               </span>
+              {viewingTemplate.session_no && (
+                <span style={{ color: "#4b5563", fontSize: "13px" }}>
+                  <strong style={{ color: "#111827" }}>Session No:</strong> Session {viewingTemplate.session_no}
+                </span>
+              )}
               {viewingTemplate.description && (
                 <span style={{ color: "#4b5563", fontSize: "13px" }}>
                   <strong style={{ color: "#111827" }}>Description:</strong> {viewingTemplate.description}
