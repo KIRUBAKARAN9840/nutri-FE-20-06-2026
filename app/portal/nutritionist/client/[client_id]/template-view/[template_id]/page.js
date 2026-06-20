@@ -51,21 +51,15 @@ export default function TemplateDayWiseView() {
         setLoading(true);
         setError(null);
 
-        // Fetch client details first to get client name
-        if (clientId) {
-          const clientRes = await axios.get(`/api/admin/nutritionist_sessions/client/${clientId}`);
-          if (clientRes.data?.success && clientRes.data?.data) {
-            setClientName(clientRes.data.data.name);
-          }
-        }
-
-        // Fetch the template details
-        if (templateId) {
-          const response = await axios.get(`/api/admin/nutritionist_diet_templates/template/${templateId}`);
+        if (clientId && templateId) {
+          const response = await axios.get(`/api/admin/nutritionist_sessions/client/${clientId}/template-view/${templateId}`);
           if (response.data?.success && response.data?.data) {
-            const templateData = response.data.data;
-            templateData.diet_data = migrateDietData(templateData.diet_data);
-            setTemplate(templateData);
+            const { client_name, template: templateData } = response.data.data;
+            setClientName(client_name || "");
+            if (templateData) {
+              templateData.diet_data = migrateDietData(templateData.diet_data);
+              setTemplate(templateData);
+            }
           } else {
             setError(response.data?.message || "Failed to load template data.");
           }
