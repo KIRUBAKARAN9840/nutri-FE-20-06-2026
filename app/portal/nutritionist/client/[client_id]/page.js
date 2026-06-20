@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import axios from "@/lib/axios";
-import { FaArrowLeft, FaUtensils, FaDumbbell, FaCalendar, FaFire, FaWeight, FaChevronLeft, FaChevronRight, FaTint, FaFileAlt } from "react-icons/fa";
+import { FaArrowLeft, FaUtensils, FaDumbbell, FaCalendar, FaFire, FaWeight, FaChevronLeft, FaChevronRight, FaChevronDown, FaTint, FaFileAlt, FaRegCalendarCheck, FaClock, FaHeartbeat, FaListAlt, FaUserMd, FaCalendarAlt } from "react-icons/fa";
 
 export default function ClientDetails() {
   const params = useParams();
@@ -14,9 +14,19 @@ export default function ClientDetails() {
   const [foodLogs, setFoodLogs] = useState([]);
   const [workoutLogs, setWorkoutLogs] = useState([]);
   const [waterLogs, setWaterLogs] = useState([]);
+  const [consultationHistory, setConsultationHistory] = useState([]);
+  const [expandedSessions, setExpandedSessions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState(null); // Start with null to show "select a tab" state
+  const [activeTab, setActiveTab] = useState("history"); // Start with "history" as default active tab
   const [error, setError] = useState(null);
+
+  const toggleSessionExpand = (sessionId) => {
+    setExpandedSessions(prev =>
+      prev.includes(sessionId)
+        ? prev.filter(id => id !== sessionId)
+        : [...prev, sessionId]
+    );
+  };
 
   // Track which tabs have been loaded
   const foodLogsLoaded = useRef(false);
@@ -104,6 +114,7 @@ export default function ClientDetails() {
     foodLogsLoaded.current = false;
     workoutLogsLoaded.current = false;
     waterLogsLoaded.current = false;
+    setExpandedSessions([]);
 
     setFoodLogs([]);
     setWorkoutLogs([]);
@@ -135,9 +146,10 @@ export default function ClientDetails() {
         setLoading(true);
         setError(null);
 
-        // Fetch only client details
+        // Fetch client details and consultation history
         const clientResponse = await axios.get(`/api/admin/nutritionist_sessions/client/${clientId}`);
         setClient(clientResponse.data.data);
+        setConsultationHistory(clientResponse.data.data.consultation_history || []);
 
       } catch (err) {
         console.error("Error fetching client data:", err);
@@ -207,6 +219,174 @@ export default function ClientDetails() {
       age--;
     }
     return age;
+  };
+
+  const renderHistoryLog = (session, index) => {
+    const isExpanded = expandedSessions.includes(session.id);
+
+    return (
+      <div 
+        key={session.id || index}
+        style={{
+          background: "#ffffff",
+          border: "1px solid #e5e7eb",
+          borderRadius: "12px",
+          padding: "20px 24px",
+          marginBottom: "16px",
+          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)",
+          position: "relative",
+          transition: "all 0.2s",
+          cursor: "pointer"
+        }}
+        onClick={() => toggleSessionExpand(session.id)}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.borderColor = "#10b981";
+          e.currentTarget.style.boxShadow = "0 10px 15px -3px rgba(16, 185, 129, 0.05), 0 4px 6px -2px rgba(16, 185, 129, 0.03)";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.borderColor = "#e5e7eb";
+          e.currentTarget.style.boxShadow = "0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)";
+        }}
+      >
+        {/* Top Header Row with Date and Toggle Icon */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <FaCalendarAlt style={{ color: "#10b981", fontSize: "16px" }} />
+            <span style={{ fontSize: "16px", fontWeight: "700", color: "#111827" }}>
+              {formatDate(session.slot_date)}
+            </span>
+            <span style={{ fontSize: "13px", color: "#6b7280", marginLeft: "8px" }}>
+              {session.slot_time || ""}
+            </span>
+          </div>
+          <div style={{ color: "#9ca3af" }}>
+            {isExpanded ? <FaChevronDown size={14} /> : <FaChevronRight size={14} />}
+          </div>
+        </div>
+
+        {/* Badge / Info Row (Always Visible) */}
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: isExpanded ? "16px" : "0px", alignItems: "center" }}>
+          <span style={{ 
+            background: "#e0f2fe", 
+            color: "#0369a1",
+            fontSize: "11px",
+            fontWeight: "700",
+            padding: "4px 10px",
+            borderRadius: "12px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px"
+          }}>
+            <FaClock size={11} />
+            {session.meeting_duration} min
+          </span>
+
+          {session.assigned_diet_template_name && (
+            <span style={{ 
+              background: "#f0fdf4", 
+              color: "#15803d",
+              fontSize: "11px",
+              fontWeight: "700",
+              padding: "4px 10px",
+              borderRadius: "12px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px"
+            }}>
+              <FaListAlt size={11} />
+              Template: {session.assigned_diet_template_name}
+            </span>
+          )}
+
+          {session.nutritionist_name && (
+            <span style={{ 
+              background: "#f3f4f6", 
+              color: "#4b5563",
+              fontSize: "11px",
+              fontWeight: "700",
+              padding: "4px 10px",
+              borderRadius: "12px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px"
+            }}>
+              <FaUserMd size={11} />
+              {session.nutritionist_name}
+            </span>
+          )}
+
+          <span style={{ 
+            background: session.interested_in_nutrition_product ? "#ecfdf5" : "#f3f4f6", 
+            color: session.interested_in_nutrition_product ? "#047857" : "#9ca3af",
+            fontSize: "11px",
+            fontWeight: "700",
+            padding: "4px 10px",
+            borderRadius: "12px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px"
+          }}>
+            <FaHeartbeat size={11} />
+            Product: {session.interested_in_nutrition_product ? "Yes" : "No"}
+          </span>
+        </div>
+
+        {/* Collapsible Details Panel */}
+        {isExpanded && (
+          <div 
+            style={{ 
+              marginTop: "16px", 
+              borderTop: "1px solid #f3f4f6", 
+              paddingTop: "16px",
+              display: "flex", 
+              flexDirection: "column", 
+              gap: "16px" 
+            }}
+            onClick={(e) => e.stopPropagation()} // Prevent clicking inner text from collapsing
+          >
+            {session.feedback_advice && (
+              <div>
+                <div style={{ fontSize: "11px", color: "#9ca3af", fontWeight: "700", textTransform: "uppercase", marginBottom: "6px", letterSpacing: "0.5px" }}>
+                  Feedback & Advice Given
+                </div>
+                <div style={{ 
+                  background: "#f9fafb", 
+                  border: "1px solid #f3f4f6", 
+                  padding: "14px 16px", 
+                  borderRadius: "8px", 
+                  fontSize: "14px", 
+                  lineHeight: "1.6", 
+                  color: "#374151",
+                  whiteSpace: "pre-wrap"
+                }}>
+                  {session.feedback_advice}
+                </div>
+              </div>
+            )}
+
+            {session.notes && (
+              <div>
+                <div style={{ fontSize: "11px", color: "#9ca3af", fontWeight: "700", textTransform: "uppercase", marginBottom: "6px", letterSpacing: "0.5px" }}>
+                  Follow-up / Internal Notes
+                </div>
+                <div style={{ 
+                  background: "#fffbeb", 
+                  border: "1px solid #fef3c7", 
+                  padding: "14px 16px", 
+                  borderRadius: "8px", 
+                  fontSize: "14px", 
+                  lineHeight: "1.6", 
+                  color: "#b45309",
+                  whiteSpace: "pre-wrap"
+                }}>
+                  {session.notes}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
   };
 
   const renderFoodLog = (log) => {
@@ -567,7 +747,7 @@ export default function ClientDetails() {
             Docs
           </button>
 
-          <button
+          {/* <button
             onClick={() => router.push(`/portal/nutritionist/client/${clientId}/history`)}
             style={{
               background: "#10b981",
@@ -596,7 +776,7 @@ export default function ClientDetails() {
             }}
           >
             Consultation History
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -752,6 +932,27 @@ export default function ClientDetails() {
         {/* Tabs */}
         <div style={{ display: "flex", gap: "8px", marginBottom: "20px" }}>
           <button
+            onClick={() => setActiveTab("history")}
+            style={{
+              flex: 1,
+              background: activeTab === "history" ? "#10b981" : "#f9fafb",
+              border: activeTab === "history" ? "none" : "1px solid #d1d5db",
+              color: activeTab === "history" ? "#fff" : "#4b5563",
+              padding: "12px 20px",
+              borderRadius: "8px",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              fontWeight: "700",
+              transition: "all 0.2s"
+            }}
+          >
+            <FaRegCalendarCheck />
+            Consultation History ({consultationHistory.length})
+          </button>
+          <button
             onClick={() => setActiveTab("food")}
             style={{
               flex: 1,
@@ -830,7 +1031,15 @@ export default function ClientDetails() {
           ) : (
             <>
               <div style={{ maxHeight: "500px", overflowY: "auto", paddingRight: "8px" }}>
-                {activeTab === "food" ? (
+                {activeTab === "history" ? (
+                  consultationHistory.length > 0 ? (
+                    consultationHistory.map(renderHistoryLog)
+                  ) : (
+                    <div style={{ textAlign: "center", padding: "40px", color: "#666" }}>
+                      No consultation history recorded for this client
+                    </div>
+                  )
+                ) : activeTab === "food" ? (
                   foodLogs.length > 0 ? (
                     foodLogs.map(renderFoodLog)
                   ) : (
