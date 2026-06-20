@@ -261,17 +261,33 @@ export default function ClientDetails() {
               </span>
             </div>
             {session.assigned_diet_template_name && (
-              <span style={{ 
-                background: "#f0fdf4", 
-                color: "#15803d",
-                fontSize: "11px",
-                fontWeight: "700",
-                padding: "4px 10px",
-                borderRadius: "12px",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px"
-              }}>
+              <span 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  router.push(`/portal/nutritionist/client/${clientId}/template-view/${session.assigned_diet_template_id}?assigned_date=${session.assigned_date || session.slot_date || ""}`);
+                }}
+                style={{ 
+                  background: "#f0fdf4", 
+                  color: "#15803d",
+                  fontSize: "11px",
+                  fontWeight: "700",
+                  padding: "4px 10px",
+                  borderRadius: "12px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  cursor: "pointer",
+                  transition: "all 0.2s"
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "#dcfce7";
+                  e.currentTarget.style.transform = "scale(1.03)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "#f0fdf4";
+                  e.currentTarget.style.transform = "scale(1)";
+                }}
+              >
                 <FaListAlt size={11} />
                 Template: {session.assigned_diet_template_name}
               </span>
