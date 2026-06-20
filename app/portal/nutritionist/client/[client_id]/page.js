@@ -250,14 +250,32 @@ export default function ClientDetails() {
       >
         {/* Top Header Row with Date and Toggle Icon */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <FaCalendarAlt style={{ color: "#10b981", fontSize: "16px" }} />
-            <span style={{ fontSize: "16px", fontWeight: "700", color: "#111827" }}>
-              {formatDate(session.slot_date)}
-            </span>
-            <span style={{ fontSize: "13px", color: "#6b7280", marginLeft: "8px" }}>
-              {session.slot_time || ""}
-            </span>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <FaCalendarAlt style={{ color: "#10b981", fontSize: "16px" }} />
+              <span style={{ fontSize: "16px", fontWeight: "700", color: "#111827" }}>
+                {formatDate(session.slot_date)}
+              </span>
+              <span style={{ fontSize: "13px", color: "#6b7280", marginLeft: "8px" }}>
+                {session.slot_time || ""}
+              </span>
+            </div>
+            {session.assigned_diet_template_name && (
+              <span style={{ 
+                background: "#f0fdf4", 
+                color: "#15803d",
+                fontSize: "11px",
+                fontWeight: "700",
+                padding: "4px 10px",
+                borderRadius: "12px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px"
+              }}>
+                <FaListAlt size={11} />
+                Template: {session.assigned_diet_template_name}
+              </span>
+            )}
           </div>
           <div style={{ color: "#9ca3af" }}>
             {isExpanded ? <FaChevronDown size={14} /> : <FaChevronRight size={14} />}
@@ -267,8 +285,8 @@ export default function ClientDetails() {
         {/* Badge / Info Row (Always Visible) */}
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: isExpanded ? "16px" : "0px", alignItems: "center" }}>
           <span style={{ 
-            background: "#e0f2fe", 
-            color: "#0369a1",
+            background: "#f3f4f6", 
+            color: "#4b5563",
             fontSize: "11px",
             fontWeight: "700",
             padding: "4px 10px",
@@ -280,23 +298,6 @@ export default function ClientDetails() {
             <FaClock size={11} />
             {session.meeting_duration} min
           </span>
-
-          {session.assigned_diet_template_name && (
-            <span style={{ 
-              background: "#f0fdf4", 
-              color: "#15803d",
-              fontSize: "11px",
-              fontWeight: "700",
-              padding: "4px 10px",
-              borderRadius: "12px",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px"
-            }}>
-              <FaListAlt size={11} />
-              Template: {session.assigned_diet_template_name}
-            </span>
-          )}
 
           {session.nutritionist_name && (
             <span style={{ 
@@ -316,8 +317,8 @@ export default function ClientDetails() {
           )}
 
           <span style={{ 
-            background: session.interested_in_nutrition_product ? "#ecfdf5" : "#f3f4f6", 
-            color: session.interested_in_nutrition_product ? "#047857" : "#9ca3af",
+            background: "#f3f4f6", 
+            color: "#4b5563",
             fontSize: "11px",
             fontWeight: "700",
             padding: "4px 10px",
