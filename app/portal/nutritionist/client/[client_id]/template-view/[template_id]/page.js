@@ -209,14 +209,20 @@ export default function TemplateDayWiseView() {
                   marginBottom: "20px" 
                 }}
               >
-                <h4 style={{ color: "#111827", fontSize: "16px", fontWeight: "800", margin: "0 0 2px 0" }}>
-                  Day {day.day_number}
-                </h4>
-                {calculatedDateStr && (
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#10b981", fontSize: "13px", fontWeight: "600" }}>
-                    <FaCalendarAlt size={12} />
-                    <span>{calculatedDateStr}</span>
-                  </div>
+                {calculatedDateStr ? (
+                  <>
+                    <h4 style={{ color: "#111827", fontSize: "16px", fontWeight: "800", margin: "0 0 2px 0", display: "flex", alignItems: "center", gap: "6px" }}>
+                      <FaCalendarAlt style={{ color: "#10b981" }} size={14} />
+                      {calculatedDateStr}
+                    </h4>
+                    <div style={{ color: "#6b7280", fontSize: "13px", fontWeight: "600", marginTop: "2px" }}>
+                      Day {day.day_number}
+                    </div>
+                  </>
+                ) : (
+                  <h4 style={{ color: "#111827", fontSize: "16px", fontWeight: "800", margin: "0" }}>
+                    Day {day.day_number}
+                  </h4>
                 )}
               </div>
 

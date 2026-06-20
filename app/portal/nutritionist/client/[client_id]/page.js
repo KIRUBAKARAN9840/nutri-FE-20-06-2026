@@ -236,7 +236,11 @@ export default function ClientDetails() {
           boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)",
           position: "relative",
           transition: "all 0.2s",
-          cursor: "pointer"
+          cursor: "pointer",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          gap: "20px"
         }}
         onClick={() => toggleSessionExpand(session.id)}
         onMouseEnter={(e) => {
@@ -248,74 +252,21 @@ export default function ClientDetails() {
           e.currentTarget.style.boxShadow = "0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)";
         }}
       >
-        {/* Top Header Row with Date and Toggle Icon */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <FaCalendarAlt style={{ color: "#10b981", fontSize: "16px" }} />
-              <span style={{ fontSize: "16px", fontWeight: "700", color: "#111827" }}>
-                {formatDate(session.slot_date)}
-              </span>
-              <span style={{ fontSize: "13px", color: "#6b7280", marginLeft: "8px" }}>
-                {session.slot_time || ""}
-              </span>
-            </div>
-            {session.assigned_diet_template_name && (
-              <span 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  router.push(`/portal/nutritionist/client/${clientId}/template-view/${session.assigned_diet_template_id}?assigned_date=${session.assigned_date || session.slot_date || ""}`);
-                }}
-                style={{ 
-                  background: "#f0fdf4", 
-                  color: "#15803d",
-                  fontSize: "11px",
-                  fontWeight: "700",
-                  padding: "4px 10px",
-                  borderRadius: "12px",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  cursor: "pointer",
-                  transition: "all 0.2s"
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "#dcfce7";
-                  e.currentTarget.style.transform = "scale(1.03)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "#f0fdf4";
-                  e.currentTarget.style.transform = "scale(1)";
-                }}
-              >
-                <FaListAlt size={11} />
-                Template: {session.assigned_diet_template_name}
-              </span>
-            )}
+        {/* Left Content Column */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {/* Top Header Row with Date */}
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
+            <FaCalendarAlt style={{ color: "#10b981", fontSize: "16px" }} />
+            <span style={{ fontSize: "16px", fontWeight: "700", color: "#111827" }}>
+              {formatDate(session.slot_date)}
+            </span>
+            <span style={{ fontSize: "13px", color: "#6b7280", marginLeft: "8px" }}>
+              {session.slot_time || ""}
+            </span>
           </div>
-          <div style={{ color: "#9ca3af" }}>
-            {isExpanded ? <FaChevronDown size={14} /> : <FaChevronRight size={14} />}
-          </div>
-        </div>
 
-        {/* Badge / Info Row (Always Visible) */}
-        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: isExpanded ? "16px" : "0px", alignItems: "center" }}>
-          <span style={{ 
-            background: "#f3f4f6", 
-            color: "#4b5563",
-            fontSize: "11px",
-            fontWeight: "700",
-            padding: "4px 10px",
-            borderRadius: "12px",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "6px"
-          }}>
-            <FaClock size={11} />
-            {session.meeting_duration} min
-          </span>
-
-          {session.nutritionist_name && (
+          {/* Badge / Info Row (Always Visible) */}
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: isExpanded ? "16px" : "0px", alignItems: "center" }}>
             <span style={{ 
               background: "#f3f4f6", 
               color: "#4b5563",
@@ -327,84 +278,166 @@ export default function ClientDetails() {
               alignItems: "center",
               gap: "6px"
             }}>
-              <FaUserMd size={11} />
-              {session.nutritionist_name}
+              <FaClock size={11} />
+              {session.meeting_duration} min
             </span>
-          )}
 
-          <span style={{ 
-            background: "#f3f4f6", 
-            color: "#4b5563",
-            fontSize: "11px",
-            fontWeight: "700",
-            padding: "4px 10px",
-            borderRadius: "12px",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "6px"
-          }}>
-            <FaHeartbeat size={11} />
-            Product: {session.interested_in_nutrition_product ? "Yes" : "No"}
-          </span>
+            {session.nutritionist_name && (
+              <span style={{ 
+                background: "#f3f4f6", 
+                color: "#4b5563",
+                fontSize: "11px",
+                fontWeight: "700",
+                padding: "4px 10px",
+                borderRadius: "12px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px"
+              }}>
+                <FaUserMd size={11} />
+                {session.nutritionist_name}
+              </span>
+            )}
+
+            <span style={{ 
+              background: "#f3f4f6", 
+              color: "#4b5563",
+              fontSize: "11px",
+              fontWeight: "700",
+              padding: "4px 10px",
+              borderRadius: "12px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px"
+            }}>
+              <FaHeartbeat size={11} />
+              Product: {session.interested_in_nutrition_product ? "Yes" : "No"}
+            </span>
+          </div>
+
+          {/* Collapsible Details Panel */}
+          {isExpanded && (
+            <div 
+              style={{ 
+                marginTop: "16px", 
+                borderTop: "1px solid #f3f4f6", 
+                paddingTop: "16px",
+                display: "flex", 
+                flexDirection: "column", 
+                gap: "16px" 
+              }}
+              onClick={(e) => e.stopPropagation()} // Prevent clicking inner text from collapsing
+            >
+              {session.feedback_advice && (
+                <div>
+                  <div style={{ fontSize: "11px", color: "#9ca3af", fontWeight: "700", textTransform: "uppercase", marginBottom: "6px", letterSpacing: "0.5px" }}>
+                    Feedback & Advice Given
+                  </div>
+                  <div style={{ 
+                    background: "#f9fafb", 
+                    border: "1px solid #f3f4f6", 
+                    padding: "14px 16px", 
+                    borderRadius: "8px", 
+                    fontSize: "14px", 
+                    lineHeight: "1.6", 
+                    color: "#374151",
+                    whiteSpace: "pre-wrap"
+                  }}>
+                    {session.feedback_advice}
+                  </div>
+                </div>
+              )}
+
+              {session.notes && (
+                <div>
+                  <div style={{ fontSize: "11px", color: "#9ca3af", fontWeight: "700", textTransform: "uppercase", marginBottom: "6px", letterSpacing: "0.5px" }}>
+                    Follow-up / Internal Notes
+                  </div>
+                  <div style={{ 
+                    background: "#fffbeb", 
+                    border: "1px solid #fef3c7", 
+                    padding: "14px 16px", 
+                    borderRadius: "8px", 
+                    fontSize: "14px", 
+                    lineHeight: "1.6", 
+                    color: "#b45309",
+                    whiteSpace: "pre-wrap"
+                  }}>
+                    {session.notes}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Collapsible Details Panel */}
-        {isExpanded && (
+        {/* Right Action Column */}
+        <div 
+          style={{ 
+            display: "flex", 
+            alignItems: "center", 
+            gap: "16px", 
+            flexShrink: 0,
+            marginTop: "2px"
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {session.assigned_diet_template_name && (
+            <span 
+              onClick={(e) => {
+                e.stopPropagation();
+                router.push(`/portal/nutritionist/client/${clientId}/template-view/${session.assigned_diet_template_id}?assigned_date=${session.assigned_date || session.slot_date || ""}`);
+              }}
+              style={{ 
+                background: "#10b981", 
+                color: "#ffffff",
+                fontSize: "14px",
+                fontWeight: "700",
+                padding: "10px 20px",
+                borderRadius: "8px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                cursor: "pointer",
+                transition: "all 0.2s",
+                boxShadow: "0 2px 4px rgba(16, 185, 129, 0.2)"
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "#059669";
+                e.currentTarget.style.transform = "translateY(-1px)";
+                e.currentTarget.style.boxShadow = "0 4px 6px rgba(16, 185, 129, 0.3)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "#10b981";
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.boxShadow = "0 2px 4px rgba(16, 185, 129, 0.2)";
+              }}
+            >
+              <FaListAlt size={14} />
+              Assigned Template: {session.assigned_diet_template_name}
+            </span>
+          )}
           <div 
-            style={{ 
-              marginTop: "16px", 
-              borderTop: "1px solid #f3f4f6", 
-              paddingTop: "16px",
-              display: "flex", 
-              flexDirection: "column", 
-              gap: "16px" 
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleSessionExpand(session.id);
             }}
-            onClick={(e) => e.stopPropagation()} // Prevent clicking inner text from collapsing
+            style={{ 
+              color: "#9ca3af",
+              cursor: "pointer",
+              padding: "4px",
+              display: "flex",
+              alignItems: "center"
+            }}
           >
-            {session.feedback_advice && (
-              <div>
-                <div style={{ fontSize: "11px", color: "#9ca3af", fontWeight: "700", textTransform: "uppercase", marginBottom: "6px", letterSpacing: "0.5px" }}>
-                  Feedback & Advice Given
-                </div>
-                <div style={{ 
-                  background: "#f9fafb", 
-                  border: "1px solid #f3f4f6", 
-                  padding: "14px 16px", 
-                  borderRadius: "8px", 
-                  fontSize: "14px", 
-                  lineHeight: "1.6", 
-                  color: "#374151",
-                  whiteSpace: "pre-wrap"
-                }}>
-                  {session.feedback_advice}
-                </div>
-              </div>
-            )}
-
-            {session.notes && (
-              <div>
-                <div style={{ fontSize: "11px", color: "#9ca3af", fontWeight: "700", textTransform: "uppercase", marginBottom: "6px", letterSpacing: "0.5px" }}>
-                  Follow-up / Internal Notes
-                </div>
-                <div style={{ 
-                  background: "#fffbeb", 
-                  border: "1px solid #fef3c7", 
-                  padding: "14px 16px", 
-                  borderRadius: "8px", 
-                  fontSize: "14px", 
-                  lineHeight: "1.6", 
-                  color: "#b45309",
-                  whiteSpace: "pre-wrap"
-                }}>
-                  {session.notes}
-                </div>
-              </div>
-            )}
+            {isExpanded ? <FaChevronDown size={14} /> : <FaChevronRight size={14} />}
           </div>
-        )}
+        </div>
       </div>
     );
   };
+
+
 
   const renderFoodLog = (log) => {
     console.log("Rendering food log:", log);
@@ -697,105 +730,7 @@ export default function ClientDetails() {
 
   return (
     <div className="users-container">
-      {/* Header */}
-      <div className="users-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap", width: "100%", marginBottom: "24px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <button
-            onClick={() => router.back()}
-            style={{
-              background: "transparent",
-              border: "1px solid #d1d5db",
-              color: "#4b5563",
-              padding: "8px 12px",
-              borderRadius: "6px",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              fontWeight: "600"
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#f9fafb";
-              e.currentTarget.style.borderColor = "#10b981";
-              e.currentTarget.style.color = "#10b981";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "transparent";
-              e.currentTarget.style.borderColor = "#d1d5db";
-              e.currentTarget.style.color = "#4b5563";
-            }}
-          >
-            <FaArrowLeft size={14} />
-            Back
-          </button>
-          <h2 className="users-title" style={{ margin: 0 }}>
-            <span style={{ color: "#10b981" }}>Client</span> Details
-          </h2>
-        </div>
 
-        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-          <button
-            onClick={() => router.push(`/portal/nutritionist/client/${clientId}/docs`)}
-            style={{
-              background: "white",
-              border: "1px solid #10b981",
-              color: "#10b981",
-              padding: "9px 18px",
-              borderRadius: "8px",
-              cursor: "pointer",
-              fontSize: "14px",
-              fontWeight: "700",
-              transition: "all 0.2s",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              boxShadow: "0 2px 4px rgba(16, 185, 129, 0.05)"
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#e6f4ea";
-              e.currentTarget.style.transform = "translateY(-1px)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "white";
-              e.currentTarget.style.transform = "translateY(0)";
-            }}
-          >
-            <FaFileAlt size={14} />
-            Docs
-          </button>
-
-          {/* <button
-            onClick={() => router.push(`/portal/nutritionist/client/${clientId}/history`)}
-            style={{
-              background: "#10b981",
-              border: "none",
-              color: "white",
-              padding: "10px 20px",
-              borderRadius: "8px",
-              cursor: "pointer",
-              fontSize: "14px",
-              fontWeight: "700",
-              transition: "all 0.2s",
-              boxShadow: "0 4px 6px -1px rgba(16, 185, 129, 0.2)",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px"
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#059669";
-              e.currentTarget.style.transform = "translateY(-1px)";
-              e.currentTarget.style.boxShadow = "0 6px 8px -1px rgba(16, 185, 129, 0.3)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "#10b981";
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "0 4px 6px -1px rgba(16, 185, 129, 0.2)";
-            }}
-          >
-            Consultation History
-          </button> */}
-        </div>
-      </div>
 
       {/* Client Info Card */}
       <div style={{
@@ -806,51 +741,80 @@ export default function ClientDetails() {
         marginBottom: "24px",
         boxShadow: "0 1px 3px rgba(0,0,0,0.1)"
       }}>
-        <div style={{ display: "flex", gap: "24px", alignItems: "center", flexWrap: "wrap" }}>
-          {client?.profile ? (
-            <img
-              src={client.profile}
-              alt={client.name}
-              width={100}
-              height={100}
+        {/* Name Row: Back arrow, profile image, name, and docs button in same line */}
+        <div style={{ display: "flex", gap: "16px", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", marginBottom: "16px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <button
+              onClick={() => router.back()}
               style={{
+                background: "transparent",
+                border: "none",
+                color: "#4b5563",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "6px",
                 borderRadius: "50%",
-                objectFit: "cover",
-                border: "3px solid #10b981",
-                boxShadow: "0 4px 10px rgba(16, 185, 129, 0.15)"
+                transition: "all 0.2s"
               }}
-            />
-          ) : (
-            <div style={{
-              width: "100px",
-              height: "100px",
-              borderRadius: "50%",
-              backgroundColor: "rgba(16, 185, 129, 0.1)",
-              border: "3px solid #10b981",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#10b981",
-              fontSize: "36px",
-              fontWeight: "700",
-              boxShadow: "0 4px 10px rgba(16, 185, 129, 0.15)",
-              textTransform: "uppercase"
-            }}>
-              {client?.name ? client.name.charAt(0) : "C"}
-            </div>
-          )}
-          <div style={{ flex: 1, minWidth: "200px" }}>
-            <h3 style={{ color: "#111827", fontSize: "24px", marginBottom: "8px", fontWeight: "700" }}>
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = "#10b981";
+                e.currentTarget.style.background = "#f3f4f6";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = "#4b5563";
+                e.currentTarget.style.background = "transparent";
+              }}
+              aria-label="Back"
+            >
+              <FaArrowLeft size={18} />
+            </button>
+
+
+            <h3 style={{ color: "#111827", fontSize: "24px", margin: 0, fontWeight: "700" }}>
               {client?.name || "Client"}
             </h3>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "24px", color: "#4b5563", fontSize: "14px" }}>
-              <div><span style={{ color: "#6b7280", fontWeight: "600" }}>Email:</span> {client?.email || "-"}</div>
-              <div><span style={{ color: "#6b7280", fontWeight: "600" }}>Contact:</span> {client?.contact || "-"}</div>
-              <div><span style={{ color: "#6b7280", fontWeight: "600" }}>Location:</span> {client?.location || "-"}</div>
-              <div><span style={{ color: "#6b7280", fontWeight: "600" }}>Age:</span> {calculateAge(client?.dob) || client?.age || "-"}</div>
-              <div><span style={{ color: "#6b7280", fontWeight: "600" }}>Gender:</span> {client?.gender || "-"}</div>
-            </div>
           </div>
+
+          <button
+            onClick={() => router.push(`/portal/nutritionist/client/${clientId}/docs`)}
+            style={{
+              background: "white",
+              border: "1px solid #10b981",
+              color: "#10b981",
+              padding: "8px 16px",
+              borderRadius: "8px",
+              cursor: "pointer",
+              fontSize: "13px",
+              fontWeight: "700",
+              transition: "all 0.2s",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              boxShadow: "0 1px 2px rgba(16, 185, 129, 0.05)"
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = "#e6f4ea";
+              e.currentTarget.style.transform = "translateY(-1px)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "white";
+              e.currentTarget.style.transform = "translateY(0)";
+            }}
+          >
+            <FaFileAlt size={13} />
+            Docs
+          </button>
+        </div>
+
+        {/* Client Metadata details row */}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "24px", color: "#4b5563", fontSize: "14px", paddingLeft: "36px", marginBottom: "8px" }}>
+          <div><span style={{ color: "#6b7280", fontWeight: "600" }}>Email:</span> {client?.email || "-"}</div>
+          <div><span style={{ color: "#6b7280", fontWeight: "600" }}>Contact:</span> {client?.contact || "-"}</div>
+          <div><span style={{ color: "#6b7280", fontWeight: "600" }}>Location:</span> {client?.location || "-"}</div>
+          <div><span style={{ color: "#6b7280", fontWeight: "600" }}>Age:</span> {calculateAge(client?.dob) || client?.age || "-"}</div>
+          <div><span style={{ color: "#6b7280", fontWeight: "600" }}>Gender:</span> {client?.gender || "-"}</div>
         </div>
 
         {/* Stats Row */}
