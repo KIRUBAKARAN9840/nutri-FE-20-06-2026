@@ -309,6 +309,7 @@ export default function CompletedList() {
                     <th>Date</th>
                     <th>Slot</th>
                     <th>Client Name</th>
+                    <th>Contact</th>
                     <th>Plan</th>
                     <th>Duration</th>
                     {/* <th>Interested in Product</th> */}
@@ -371,6 +372,7 @@ export default function CompletedList() {
                               </span>
                             </div>
                           </td>
+                          <td>{session.client_contact || "-"}</td>
                           <td>
                             <span
                               style={{
@@ -514,7 +516,7 @@ export default function CompletedList() {
                         </tr>
                         {expandedRow === index && (session.feedback_advice || session.notes) && (
                           <tr>
-                            <td colSpan="9">
+                            <td colSpan="10">
                               <div
                                 style={{
                                   background: "#f9fafb",
