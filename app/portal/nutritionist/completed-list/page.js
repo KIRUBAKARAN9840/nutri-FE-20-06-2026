@@ -11,6 +11,9 @@ export default function CompletedList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // View Mode: "session" or "client"
+  const [viewMode, setViewMode] = useState("session");
+
   // Pagination state
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
@@ -40,6 +43,9 @@ export default function CompletedList() {
       if (interestedInProduct !== "") {
         params.interested_in_product = interestedInProduct === "true";
       }
+      if (viewMode === "client") {
+        params.client_wise = true;
+      }
 
       const response = await axios.get("/api/admin/nutritionist_completed_list/sessions", {
         params,
@@ -64,12 +70,18 @@ export default function CompletedList() {
     } finally {
       setLoading(false);
     }
-  }, [page, pageSize, search, startDate, endDate, interestedInProduct]);
+  }, [page, pageSize, search, startDate, endDate, interestedInProduct, viewMode]);
 
   // Fetch sessions on initial load and when filters/page change
   useEffect(() => {
     fetchSessions();
   }, [fetchSessions]);
+
+  const handleViewModeChange = (mode) => {
+    setViewMode(mode);
+    setSessions([]);
+    setPage(1);
+  };
 
   // Handle edit button click - navigate to template assignment page
   const handleEditTemplate = (sessionId, bookingId, clientName) => {
@@ -108,10 +120,47 @@ export default function CompletedList() {
 
   return (
     <div className="users-container">
-      <div className="users-header">
+      <div className="users-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
         <h2 className="users-title">
           <span style={{ color: "#10b981" }}>Completed</span> List
         </h2>
+        {/* Toggle view mode */}
+        <div style={{ display: "flex", background: "#f3f4f6", padding: "4px", borderRadius: "8px", border: "1px solid #e5e7eb" }}>
+          <button
+            onClick={() => handleViewModeChange("session")}
+            style={{
+              padding: "6px 16px",
+              borderRadius: "6px",
+              border: "none",
+              fontSize: "13px",
+              fontWeight: "600",
+              cursor: "pointer",
+              transition: "all 0.2s",
+              background: viewMode === "session" ? "#ffffff" : "transparent",
+              color: viewMode === "session" ? "#10b981" : "#4b5563",
+              boxShadow: viewMode === "session" ? "0 1px 3px rgba(0,0,0,0.1)" : "none"
+            }}
+          >
+            Session Wise
+          </button>
+          <button
+            onClick={() => handleViewModeChange("client")}
+            style={{
+              padding: "6px 16px",
+              borderRadius: "6px",
+              border: "none",
+              fontSize: "13px",
+              fontWeight: "600",
+              cursor: "pointer",
+              transition: "all 0.2s",
+              background: viewMode === "client" ? "#ffffff" : "transparent",
+              color: viewMode === "client" ? "#10b981" : "#4b5563",
+              boxShadow: viewMode === "client" ? "0 1px 3px rgba(0,0,0,0.1)" : "none"
+            }}
+          >
+            Client Wise
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -303,300 +352,387 @@ export default function CompletedList() {
             <div className="table-responsive">
               <table className="users-table">
                 <thead>
-                  <tr>
-                    <th>S.No</th>
-                    {/* <th>Booking ID</th> */}
-                    <th>Date</th>
-                    <th>Slot</th>
-                    <th>Client Name</th>
-                    <th>Contact</th>
-                    <th>Plan</th>
-                    <th>Duration</th>
-                    {/* <th>Interested in Product</th> */}
-                    <th>Diet Template</th>
-                    <th>Info</th>
-                    <th></th>
-                  </tr>
+                  {viewMode === "client" ? (
+                    <tr>
+                      <th>Client Name</th>
+                      <th>Contact</th>
+                      <th>Info</th>
+                    </tr>
+                  ) : (
+                    <tr>
+                      <th>S.No</th>
+                      {/* <th>Booking ID</th> */}
+                      <th>Date</th>
+                      <th>Slot</th>
+                      <th>Client Name</th>
+                      <th>Contact</th>
+                      <th>Plan</th>
+                      <th>Duration</th>
+                      {/* <th>Interested in Product</th> */}
+                      <th>Diet Template</th>
+                      <th>Info</th>
+                      <th></th>
+                    </tr>
+                  )}
                 </thead>
                 <tbody>
                   {sessions.length > 0 ? (
-                    sessions.map((session, index) => (
-                      <React.Fragment key={session.id}>
-                        <tr
-                          onClick={() =>
-                            setExpandedRow(expandedRow === index ? null : index)
-                          }
-                          style={{ cursor: "pointer" }}
-                        >
-                          <td>{(page - 1) * pageSize + index + 1}</td>
-                          {/* <td>{session.booking_id || "-"}</td> */}
-                          <td>{formatDate(session.slot_date)}</td>
-                          <td>{formatTime(session.slot_time)}</td>
-                          <td>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "8px",
-                              }}
-                            >
+                    sessions.map((session, index) => {
+                      if (viewMode === "client") {
+                        return (
+                          <tr key={`${session.client_id}-${index}`}>
+                            <td>
                               <div
                                 style={{
-                                  width: "8px",
-                                  height: "8px",
-                                  borderRadius: "50%",
-                                  backgroundColor: "#00C853",
-                                }}
-                              />
-                              <span
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  router.push(`/portal/nutritionist/client/${session.client_id}`);
-                                }}
-                                style={{
-                                  color: "#111827",
-                                  cursor: "pointer",
-                                  fontWeight: "600",
-                                  textDecoration: "underline",
-                                  textDecorationColor: "transparent",
-                                  transition: "textDecorationColor 0.2s"
-                                }}
-                                onMouseEnter={(e) => {
-                                  e.currentTarget.style.textDecorationColor = "#111827";
-                                }}
-                                onMouseLeave={(e) => {
-                                  e.currentTarget.style.textDecorationColor = "transparent";
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "8px",
                                 }}
                               >
-                                {session.client_name || "Client #" + session.client_id}
-                              </span>
-                            </div>
-                          </td>
-                          <td>{session.client_contact || "-"}</td>
-                          <td>
-                            <span
-                              style={{
-                                display: "inline-block",
-                                background: session.plan && session.plan !== "-"
-                                  ? "rgba(16,185,129,0.08)"
-                                  : "#f3f4f6",
-                                border: session.plan && session.plan !== "-"
-                                  ? "1px solid rgba(16,185,129,0.3)"
-                                  : "1px solid #e5e7eb",
-                                color: session.plan && session.plan !== "-"
-                                  ? "#065f46"
-                                  : "#9ca3af",
-                                padding: "3px 10px",
-                                borderRadius: "999px",
-                                fontSize: "12px",
-                                fontWeight: "600",
-                                letterSpacing: "0.03em",
-                                whiteSpace: "nowrap"
-                              }}
-                            >
-                              {session.plan || "-"}
-                            </span>
-                          </td>
-                          <td>{session.meeting_duration} min</td>
-                          {/* <td>
-                            <span
-                              style={{
-                                color: session.interested_in_nutrition_product
-                                  ? "#059669"
-                                  : "#6b7280",
-                                backgroundColor:
-                                  session.interested_in_nutrition_product
-                                    ? "#ecfdf5"
-                                    : "#f3f4f6",
-                                padding: "4px 12px",
-                                borderRadius: "12px",
-                                fontSize: "12px",
-                                fontWeight: "500",
-                              }}
-                            >
-                              {session.interested_in_nutrition_product ? "Yes" : "No"}
-                            </span>
-                          </td> */}
-                          <td onClick={(e) => e.stopPropagation()}>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "8px",
-                              }}
-                            >
-                              <span
-                                style={{
-                                  fontSize: "13px",
-                                  color: session.assigned_diet_template_name ? "#111827" : "#9ca3af",
-                                }}
-                              >
-                                {session.assigned_diet_template_name || "Not assigned"}
-                              </span>
-                            </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                marginTop: "4px",
-                              }}
-                            >
+                                <div
+                                  style={{
+                                    width: "8px",
+                                    height: "8px",
+                                    borderRadius: "50%",
+                                    backgroundColor: "#00C853",
+                                  }}
+                                />
+                                <span
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    router.push(`/portal/nutritionist/client/${session.client_id}`);
+                                  }}
+                                  style={{
+                                    color: "#111827",
+                                    cursor: "pointer",
+                                    fontWeight: "600",
+                                    textDecoration: "underline",
+                                    textDecorationColor: "transparent",
+                                    transition: "textDecorationColor 0.2s"
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.textDecorationColor = "#111827";
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.textDecorationColor = "transparent";
+                                  }}
+                                >
+                                  {session.client_name || "Client #" + session.client_id}
+                                </span>
+                              </div>
+                            </td>
+                            <td>{session.client_contact || "-"}</td>
+                            <td>
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleEditTemplate(session.id, session.booking_id, session.client_name);
+                                  router.push(`/portal/nutritionist/consultation/${session.client_id}`);
                                 }}
                                 style={{
-                                  background: "transparent",
-                                  border: "1px solid #d1d5db",
-                                  color: "#4b5563",
-                                  padding: "4px 8px",
-                                  borderRadius: "4px",
+                                  background: "rgba(16, 185, 129, 0.1)",
+                                  border: "1px solid #10b981",
+                                  color: "#10b981",
+                                  padding: "6px 12px",
+                                  borderRadius: "6px",
                                   cursor: "pointer",
-                                  fontSize: "11px",
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  gap: "4px",
-                                  transition: "all 0.2s",
-                                  whiteSpace: "nowrap",
+                                  fontSize: "12px",
+                                  fontWeight: "600",
+                                  transition: "all 0.2s"
                                 }}
                                 onMouseEnter={(e) => {
-                                  e.currentTarget.style.background = "#f9fafb";
-                                  e.currentTarget.style.borderColor = "#10b981";
-                                  e.currentTarget.style.color = "#10b981";
+                                  e.currentTarget.style.background = "#10b981";
+                                  e.currentTarget.style.color = "white";
                                 }}
                                 onMouseLeave={(e) => {
-                                  e.currentTarget.style.background = "transparent";
-                                  e.currentTarget.style.borderColor = "#d1d5db";
-                                  e.currentTarget.style.color = "#4b5563";
+                                  e.currentTarget.style.background = "rgba(16, 185, 129, 0.1)";
+                                  e.currentTarget.style.color = "#10b981";
                                 }}
                               >
-                                <FaEdit size={12} />
-                                <span>Edit</span>
+                                Info
                               </button>
-                            </div>
-                          </td>
-                          <td onClick={(e) => e.stopPropagation()}>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                router.push(`/portal/nutritionist/consultation/${session.client_id}`);
-                              }}
-                              style={{
-                                background: "rgba(16, 185, 129, 0.1)",
-                                border: "1px solid #10b981",
-                                color: "#10b981",
-                                padding: "6px 12px",
-                                borderRadius: "6px",
-                                cursor: "pointer",
-                                fontSize: "12px",
-                                fontWeight: "600",
-                                transition: "all 0.2s"
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.background = "#10b981";
-                                e.currentTarget.style.color = "white";
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.background = "rgba(16, 185, 129, 0.1)";
-                                e.currentTarget.style.color = "#10b981";
-                              }}
-                            >
-                              Info
-                            </button>
-                          </td>
-                          <td style={{ textAlign: "right" }}>
-                            {expandedRow === index ? (
-                              <FaChevronUp />
-                            ) : (
-                              <FaChevronDown />
-                            )}
-                          </td>
-                        </tr>
-                        {expandedRow === index && (session.feedback_advice || session.notes) && (
-                          <tr>
-                            <td colSpan="10">
-                              <div
-                                style={{
-                                  background: "#f9fafb",
-                                  padding: "1rem",
-                                  borderRadius: "8px",
-                                  border: "1px solid #e5e7eb",
-                                  display: "flex",
-                                  flexDirection: "column",
-                                  gap: "1rem"
-                                }}
-                              >
-                                {session.feedback_advice && (
-                                  <div>
-                                    <div
-                                      style={{
-                                        fontSize: "11px",
-                                        color: "#6b7280",
-                                        marginBottom: "8px",
-                                        fontWeight: "600",
-                                      }}
-                                    >
-                                      Nutritionist Feedback
-                                    </div>
-                                    <div
-                                      style={{
-                                        fontSize: "13px",
-                                        color: "#374151",
-                                        lineHeight: "1.6",
-                                        backgroundColor: "#ffffff",
-                                        padding: "12px",
-                                        borderRadius: "6px",
-                                        border: "1px solid #e5e7eb"
-                                      }}
-                                    >
-                                      {session.feedback_advice}
-                                    </div>
-                                  </div>
-                                )}
-                                {session.notes && (
-                                  <div>
-                                    <div
-                                      style={{
-                                        fontSize: "11px",
-                                        color: "#6b7280",
-                                        marginBottom: "8px",
-                                        fontWeight: "600",
-                                      }}
-                                    >
-                                      Followup Notes
-                                    </div>
-                                    <div
-                                      style={{
-                                        fontSize: "13px",
-                                        color: "#374151",
-                                        lineHeight: "1.6",
-                                        backgroundColor: "#ffffff",
-                                        padding: "12px",
-                                        borderRadius: "6px",
-                                        border: "1px solid #e5e7eb"
-                                      }}
-                                    >
-                                      {session.notes}
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
                             </td>
                           </tr>
-                        )}
-                      </React.Fragment>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan="9" className="no-data">
-                        No completed sessions found
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                        );
+                      }
+
+                      return (
+                        <React.Fragment key={session.id}>
+                          <tr
+                            onClick={() =>
+                              setExpandedRow(expandedRow === index ? null : index)
+                            }
+                            style={{ cursor: "pointer" }}
+                          >
+                            <td>{(page - 1) * pageSize + index + 1}</td>
+                            {/* <td>{session.booking_id || "-"}</td> */}
+                            <td>{formatDate(session.slot_date)}</td>
+                            <td>{formatTime(session.slot_time)}</td>
+                            <td>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "8px",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    width: "8px",
+                                    height: "8px",
+                                    borderRadius: "50%",
+                                    backgroundColor: "#00C853",
+                                  }}
+                                />
+                                <span
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    router.push(`/portal/nutritionist/client/${session.client_id}`);
+                                  }}
+                                  style={{
+                                    color: "#111827",
+                                    cursor: "pointer",
+                                    fontWeight: "600",
+                                    textDecoration: "underline",
+                                    textDecorationColor: "transparent",
+                                    transition: "textDecorationColor 0.2s"
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.textDecorationColor = "#111827";
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.textDecorationColor = "transparent";
+                                  }}
+                                >
+                                  {session.client_name || "Client #" + session.client_id}
+                                </span>
+                              </div>
+                            </td>
+                            <td>{session.client_contact || "-"}</td>
+                            <td>
+                              <span
+                                style={{
+                                  display: "inline-block",
+                                  background: session.plan && session.plan !== "-"
+                                    ? "rgba(16,185,129,0.08)"
+                                    : "#f3f4f6",
+                                  border: session.plan && session.plan !== "-"
+                                    ? "1px solid rgba(16,185,129,0.3)"
+                                    : "1px solid #e5e7eb",
+                                  color: session.plan && session.plan !== "-"
+                                    ? "#065f46"
+                                    : "#9ca3af",
+                                  padding: "3px 10px",
+                                  borderRadius: "999px",
+                                  fontSize: "12px",
+                                  fontWeight: "600",
+                                  letterSpacing: "0.03em",
+                                  whiteSpace: "nowrap"
+                                }}
+                              >
+                                {session.plan || "-"}
+                              </span>
+                            </td>
+                            <td>{session.meeting_duration} min</td>
+                            {/* <td>
+                              <span
+                                style={{
+                                  color: session.interested_in_nutrition_product
+                                    ? "#059669"
+                                    : "#6b7280",
+                                  backgroundColor:
+                                    session.interested_in_nutrition_product
+                                      ? "#ecfdf5"
+                                      : "#f3f4f6",
+                                  padding: "4px 12px",
+                                  borderRadius: "12px",
+                                  fontSize: "12px",
+                                  fontWeight: "500",
+                                }}
+                              >
+                                {session.interested_in_nutrition_product ? "Yes" : "No"}
+                              </span>
+                            </td> */}
+                            <td onClick={(e) => e.stopPropagation()}>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "8px",
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    fontSize: "13px",
+                                    color: session.assigned_diet_template_name ? "#111827" : "#9ca3af",
+                                  }}
+                                >
+                                  {session.assigned_diet_template_name || "Not assigned"}
+                                </span>
+                              </div>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  marginTop: "4px",
+                                }}
+                              >
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditTemplate(session.id, session.booking_id, session.client_name);
+                                  }}
+                                  style={{
+                                    background: "transparent",
+                                    border: "1px solid #d1d5db",
+                                    color: "#4b5563",
+                                    padding: "4px 8px",
+                                    borderRadius: "4px",
+                                    cursor: "pointer",
+                                    fontSize: "11px",
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    gap: "4px",
+                                    transition: "all 0.2s",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.background = "#f9fafb";
+                                    e.currentTarget.style.borderColor = "#10b981";
+                                    e.currentTarget.style.color = "#10b981";
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.background = "transparent";
+                                    e.currentTarget.style.borderColor = "#d1d5db";
+                                    e.currentTarget.style.color = "#4b5563";
+                                  }}
+                                >
+                                  <FaEdit size={12} />
+                                  <span>Edit</span>
+                                </button>
+                              </div>
+                            </td>
+                            <td onClick={(e) => e.stopPropagation()}>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  router.push(`/portal/nutritionist/consultation/${session.client_id}`);
+                                }}
+                                style={{
+                                  background: "rgba(16, 185, 129, 0.1)",
+                                  border: "1px solid #10b981",
+                                  color: "#10b981",
+                                  padding: "6px 12px",
+                                  borderRadius: "6px",
+                                  cursor: "pointer",
+                                  fontSize: "12px",
+                                  fontWeight: "600",
+                                  transition: "all 0.2s"
+                                }}
+                                onMouseEnter={(e) => {
+                                  e.currentTarget.style.background = "#10b981";
+                                  e.currentTarget.style.color = "white";
+                                }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.background = "rgba(16, 185, 129, 0.1)";
+                                    e.currentTarget.style.color = "#10b981";
+                                  }}
+                                >
+                                  Info
+                                </button>
+                              </td>
+                              <td style={{ textAlign: "right" }}>
+                                {expandedRow === index ? (
+                                  <FaChevronUp />
+                                ) : (
+                                  <FaChevronDown />
+                                )}
+                              </td>
+                            </tr>
+                            {expandedRow === index && (session.feedback_advice || session.notes) && (
+                              <tr>
+                                <td colSpan="10">
+                                  <div
+                                    style={{
+                                      background: "#f9fafb",
+                                      padding: "1rem",
+                                      borderRadius: "8px",
+                                      border: "1px solid #e5e7eb",
+                                      display: "flex",
+                                      flexDirection: "column",
+                                      gap: "1rem"
+                                    }}
+                                  >
+                                    {session.feedback_advice && (
+                                      <div>
+                                        <div
+                                          style={{
+                                            fontSize: "11px",
+                                            color: "#6b7280",
+                                            marginBottom: "8px",
+                                            fontWeight: "600",
+                                          }}
+                                        >
+                                          Nutritionist Feedback
+                                        </div>
+                                        <div
+                                          style={{
+                                            fontSize: "13px",
+                                            color: "#374151",
+                                            lineHeight: "1.6",
+                                            backgroundColor: "#ffffff",
+                                            padding: "12px",
+                                            borderRadius: "6px",
+                                            border: "1px solid #e5e7eb"
+                                          }}
+                                        >
+                                          {session.feedback_advice}
+                                        </div>
+                                      </div>
+                                    )}
+                                    {session.notes && (
+                                      <div>
+                                        <div
+                                          style={{
+                                            fontSize: "11px",
+                                            color: "#6b7280",
+                                            marginBottom: "8px",
+                                            fontWeight: "600",
+                                          }}
+                                        >
+                                          Followup Notes
+                                        </div>
+                                        <div
+                                          style={{
+                                            fontSize: "13px",
+                                            color: "#374151",
+                                            lineHeight: "1.6",
+                                            backgroundColor: "#ffffff",
+                                            padding: "12px",
+                                            borderRadius: "6px",
+                                            border: "1px solid #e5e7eb"
+                                          }}
+                                        >
+                                          {session.notes}
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td colSpan={viewMode === "client" ? 3 : 10} className="no-data">
+                          {viewMode === "client" ? "No clients found" : "No completed sessions found"}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
             </div>
 
             {/* Pagination */}
@@ -612,7 +748,7 @@ export default function CompletedList() {
               >
                 <div style={{ color: "#999", fontSize: "13px" }}>
                   Showing {Math.min((page - 1) * pageSize + 1, totalCount)} to{" "}
-                  {Math.min(page * pageSize, totalCount)} of {totalCount} sessions
+                  {Math.min(page * pageSize, totalCount)} of {totalCount} {viewMode === "client" ? "clients" : "sessions"}
                 </div>
 
                 <div style={{ display: "flex", gap: "0.5rem" }}>
