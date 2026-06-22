@@ -13,6 +13,7 @@ export default function CompletedList() {
 
   // View Mode: "session" or "client"
   const [viewMode, setViewMode] = useState("session");
+  const [mounted, setMounted] = useState(false);
 
   // Pagination state
   const [page, setPage] = useState(1);
@@ -72,13 +73,25 @@ export default function CompletedList() {
     }
   }, [page, pageSize, search, startDate, endDate, interestedInProduct, viewMode]);
 
+  // Load view mode from localStorage on mount
+  useEffect(() => {
+    const savedViewMode = localStorage.getItem("completed_list_view_mode");
+    if (savedViewMode && (savedViewMode === "session" || savedViewMode === "client")) {
+      setViewMode(savedViewMode);
+    }
+    setMounted(true);
+  }, []);
+
   // Fetch sessions on initial load and when filters/page change
   useEffect(() => {
-    fetchSessions();
-  }, [fetchSessions]);
+    if (mounted) {
+      fetchSessions();
+    }
+  }, [fetchSessions, mounted]);
 
   const handleViewModeChange = (mode) => {
     setViewMode(mode);
+    localStorage.setItem("completed_list_view_mode", mode);
     setSessions([]);
     setPage(1);
   };
@@ -356,6 +369,8 @@ export default function CompletedList() {
                     <tr>
                       <th>Client Name</th>
                       <th>Contact</th>
+                      <th>Last Session</th>
+                      <th>Slot</th>
                       <th>Info</th>
                     </tr>
                   ) : (
@@ -422,6 +437,8 @@ export default function CompletedList() {
                               </div>
                             </td>
                             <td>{session.client_contact || "-"}</td>
+                            <td>{formatDate(session.slot_date)}</td>
+                            <td>{formatTime(session.slot_time)}</td>
                             <td>
                               <button
                                 onClick={(e) => {
@@ -726,7 +743,7 @@ export default function CompletedList() {
                       })
                     ) : (
                       <tr>
-                        <td colSpan={viewMode === "client" ? 3 : 10} className="no-data">
+                        <td colSpan={viewMode === "client" ? 5 : 10} className="no-data">
                           {viewMode === "client" ? "No clients found" : "No completed sessions found"}
                         </td>
                       </tr>
