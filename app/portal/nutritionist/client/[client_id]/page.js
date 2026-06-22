@@ -816,9 +816,9 @@ export default function ClientDetails() {
           <button
             onClick={() => router.push(`/portal/nutritionist/client/${clientId}/docs`)}
             style={{
-              background: "white",
-              border: "1px solid #10b981",
-              color: "#10b981",
+              background: "#10b981",
+              border: "none",
+              color: "#ffffff",
               padding: "8px 16px",
               borderRadius: "8px",
               cursor: "pointer",
@@ -828,19 +828,19 @@ export default function ClientDetails() {
               display: "inline-flex",
               alignItems: "center",
               gap: "6px",
-              boxShadow: "0 1px 2px rgba(16, 185, 129, 0.05)"
+              boxShadow: "0 1px 2px rgba(16, 185, 129, 0.15)"
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#e6f4ea";
+              e.currentTarget.style.background = "#059669";
               e.currentTarget.style.transform = "translateY(-1px)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "white";
+              e.currentTarget.style.background = "#10b981";
               e.currentTarget.style.transform = "translateY(0)";
             }}
           >
             <FaFileAlt size={13} />
-            Docs
+            View Docs
           </button>
         </div>
 

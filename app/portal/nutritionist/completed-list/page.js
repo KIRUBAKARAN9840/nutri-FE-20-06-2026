@@ -305,13 +305,13 @@ export default function CompletedList() {
                 <thead>
                   <tr>
                     <th>S.No</th>
-                    <th>Booking ID</th>
+                    {/* <th>Booking ID</th> */}
                     <th>Date</th>
                     <th>Slot</th>
                     <th>Client Name</th>
                     <th>Plan</th>
                     <th>Duration</th>
-                    <th>Interested in Product</th>
+                    {/* <th>Interested in Product</th> */}
                     <th>Diet Template</th>
                     <th>Info</th>
                     <th></th>
@@ -328,7 +328,7 @@ export default function CompletedList() {
                           style={{ cursor: "pointer" }}
                         >
                           <td>{(page - 1) * pageSize + index + 1}</td>
-                          <td>{session.booking_id || "-"}</td>
+                          {/* <td>{session.booking_id || "-"}</td> */}
                           <td>{formatDate(session.slot_date)}</td>
                           <td>{formatTime(session.slot_time)}</td>
                           <td>
@@ -396,7 +396,7 @@ export default function CompletedList() {
                             </span>
                           </td>
                           <td>{session.meeting_duration} min</td>
-                          <td>
+                          {/* <td>
                             <span
                               style={{
                                 color: session.interested_in_nutrition_product
@@ -414,7 +414,7 @@ export default function CompletedList() {
                             >
                               {session.interested_in_nutrition_product ? "Yes" : "No"}
                             </span>
-                          </td>
+                          </td> */}
                           <td onClick={(e) => e.stopPropagation()}>
                             <div
                               style={{
@@ -514,7 +514,7 @@ export default function CompletedList() {
                         </tr>
                         {expandedRow === index && (session.feedback_advice || session.notes) && (
                           <tr>
-                            <td colSpan="11">
+                            <td colSpan="9">
                               <div
                                 style={{
                                   background: "#f9fafb",

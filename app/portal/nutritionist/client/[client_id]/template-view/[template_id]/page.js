@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { FaArrowLeft, FaCalendarAlt, FaClock, FaListAlt, FaRegClock, FaSpinner, FaTimes, FaUtensils } from "react-icons/fa";
+import { FaArrowLeft, FaCalendarAlt, FaClock, FaListAlt, FaRegClock, FaSpinner, FaTimes, FaUtensils, FaEdit } from "react-icons/fa";
 import axios from "@/lib/axios";
 
 // Migrate old food format to new format for backwards compatibility
@@ -164,7 +164,7 @@ export default function TemplateDayWiseView() {
               </p>
             </div>
             
-            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
               {template.session_no && (
                 <span style={{ background: "#e0f2fe", color: "#0369a1", fontSize: "12px", fontWeight: "700", padding: "6px 12px", borderRadius: "20px" }}>
                   Session {template.session_no}
@@ -173,6 +173,35 @@ export default function TemplateDayWiseView() {
               <span style={{ background: "#ecfdf5", color: "#047857", fontSize: "12px", fontWeight: "700", padding: "6px 12px", borderRadius: "20px" }}>
                 {template.number_of_days} Days Plan
               </span>
+              <button
+                onClick={() => router.push(`/portal/nutritionist/create-template?template_id=${template.id}`)}
+                style={{
+                  background: "white",
+                  border: "1px solid #10b981",
+                  color: "#10b981",
+                  padding: "6px 14px",
+                  borderRadius: "20px",
+                  cursor: "pointer",
+                  fontSize: "12px",
+                  fontWeight: "700",
+                  transition: "all 0.2s",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  boxShadow: "0 1px 2px rgba(16, 185, 129, 0.05)"
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "#e6f4ea";
+                  e.currentTarget.style.transform = "translateY(-1px)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "white";
+                  e.currentTarget.style.transform = "translateY(0)";
+                }}
+              >
+                <FaEdit size={12} />
+                Edit Template
+              </button>
             </div>
           </div>
 

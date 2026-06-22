@@ -1,8 +1,9 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import { FaTrash, FaSave, FaTimes, FaClock, FaChevronDown, FaChevronRight, FaGripVertical, FaLock, FaCheck } from "react-icons/fa";
 import axios from "@/lib/axios";
 import { useSecureDelete, SecureDeleteModal } from "@/components/auth/SecureDeleteModal";
+import { useSearchParams } from "next/navigation";
 
 const MEAL_TYPES = [
   "Pre-Breakfast", "Breakfast", "Mid-Morning Snack", "Brunch", "Lunch", 
@@ -10,7 +11,8 @@ const MEAL_TYPES = [
   "Late Night Snack", "Bedtime Drink", "Detox", "Snack", "Mini Meal"
 ];
 const DEFAULT_MEALS = ["Breakfast", "Lunch", "Evening Snack", "Dinner"];
-export default function CreateTemplate() {
+
+function CreateTemplateContent() {
   const [view, setView] = useState("create"); // "create" or "list"
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -23,6 +25,16 @@ export default function CreateTemplate() {
   const [templateName, setTemplateName] = useState("");
   const [numberOfDays, setNumberOfDays] = useState("");
   const [description, setDescription] = useState("");
+
+  const searchParams = useSearchParams();
+  const templateIdParam = searchParams.get("template_id");
+
+  useEffect(() => {
+    if (templateIdParam) {
+      handleEditTemplate(parseInt(templateIdParam));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templateIdParam]);
   const [sessionNo, setSessionNo] = useState("");
   const [dietData, setDietData] = useState([]);
   const [activeDayTab, setActiveDayTab] = useState(1);
@@ -1823,5 +1835,13 @@ export default function CreateTemplate() {
       {/* Secure Delete Verification Modal */}
       <SecureDeleteModal {...secureDeleteProps} />
     </div>
+  );
+}
+
+export default function CreateTemplate() {
+  return (
+    <Suspense fallback={<div className="users-container" style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "50vh", color: "#10b981", fontSize: "18px" }}>Loading template builder...</div>}>
+      <CreateTemplateContent />
+    </Suspense>
   );
 }
